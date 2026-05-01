@@ -1,6 +1,6 @@
 # fs-cleanup-auditor
 
-Read-only Windows filesystem cleanup analyzer for AI-agent workflows. It scans file metadata, ranks cleanup candidates, and emits JSON by default.
+Read-only Windows filesystem cleanup analyzer for AI-agent workflows. It scans file metadata, ranks cleanup candidates, and writes JSON by default.
 
 ## Build
 
@@ -22,7 +22,7 @@ cargo install --path . --bin sysclean --force
 
 ## Usage
 
-Scan the system drive and print JSON. In an interactive terminal, `sysclean` shows scan progress on stderr so JSON stdout stays valid:
+Scan the system drive and write `fs-cleanup-audit.json` in the current directory. In an interactive terminal, `sysclean` shows scan progress on stderr and prints only the report path when it finishes:
 
 ```powershell
 sysclean

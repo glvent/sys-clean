@@ -615,49 +615,59 @@ pub fn write_report(
     out: Option<&Path>,
 ) -> Result<()> {
     match out {
-        Some(path) => write_report_to_path(report, format, path),
+        Some(path) => {
+            write_report_to_path(report, format, path)?;
+            Ok(())
+        }
         None => {
-            match format {
-                OutputFormat::Json => println!("{}", serde_json::to_string_pretty(report)?),
-                OutputFormat::Markdown => println!("{}", format_markdown(report)),
-                OutputFormat::Both => {
-                    println!("{}", serde_json::to_string_pretty(report)?);
-                    println!("\n{}", format_markdown(report));
-                }
-            }
+            let paths = write_report_to_path(report, format, Path::new("."))?;
+            println!(
+                "Report written: {}",
+                paths
+                    .iter()
+                    .map(|path| path.display().to_string())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            );
             Ok(())
         }
     }
 }
 
-fn write_report_to_path(report: &CleanupReport, format: OutputFormat, out: &Path) -> Result<()> {
+fn write_report_to_path(
+    report: &CleanupReport,
+    format: OutputFormat,
+    out: &Path,
+) -> Result<Vec<PathBuf>> {
     let looks_like_dir = out.extension().is_none();
     if looks_like_dir {
         fs::create_dir_all(out)
             .with_context(|| format!("create output directory {}", out.display()))?;
     }
 
+    let mut written_paths = Vec::new();
     match format {
         OutputFormat::Json => {
             let path = output_file(out, looks_like_dir, "fs-cleanup-audit.json");
-            fs::write(path, serde_json::to_vec_pretty(report)?)?;
+            fs::write(&path, serde_json::to_vec_pretty(report)?)?;
+            written_paths.push(path);
         }
         OutputFormat::Markdown => {
             let path = output_file(out, looks_like_dir, "fs-cleanup-audit.md");
-            fs::write(path, format_markdown(report))?;
+            fs::write(&path, format_markdown(report))?;
+            written_paths.push(path);
         }
         OutputFormat::Both => {
-            fs::write(
-                output_file(out, looks_like_dir, "fs-cleanup-audit.json"),
-                serde_json::to_vec_pretty(report)?,
-            )?;
-            fs::write(
-                output_file(out, looks_like_dir, "fs-cleanup-audit.md"),
-                format_markdown(report),
-            )?;
+            let json_path = output_file(out, looks_like_dir, "fs-cleanup-audit.json");
+            fs::write(&json_path, serde_json::to_vec_pretty(report)?)?;
+            written_paths.push(json_path);
+
+            let markdown_path = output_file(out, looks_like_dir, "fs-cleanup-audit.md");
+            fs::write(&markdown_path, format_markdown(report))?;
+            written_paths.push(markdown_path);
         }
     }
-    Ok(())
+    Ok(written_paths)
 }
 
 fn output_file(out: &Path, is_dir: bool, default_name: &str) -> PathBuf {
