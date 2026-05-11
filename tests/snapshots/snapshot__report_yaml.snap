@@ -1,0 +1,90 @@
+---
+source: tests/snapshot.rs
+expression: report
+---
+generated_at: "[ts]"
+host: "[host]"
+scan_roots:
+  - "C:\\Users\\Gvent"
+exclusions:
+  patterns:
+    - "C:\\Windows"
+    - "C:\\Program Files"
+summary:
+  total_files_scanned: 2345
+  bytes_scanned: 7516192768
+  skipped_paths: 12
+  access_denied_count: 1
+  top_categories:
+    installer: 1
+    large_file: 1
+    temp_or_cache: 1
+candidates:
+  - path: "C:\\Users\\Gvent\\AppData\\Local\\Temp\\report.tmp"
+    size_bytes: 5242880
+    created_at: "[ts]"
+    modified_at: "[ts]"
+    extension: tmp
+    attributes:
+      - temp_dir
+    category: temp_or_cache
+    risk_tier: low_risk_cleanup
+    confidence: 90
+    reasons:
+      - located under user Temp
+    suggested_action: Safe to delete
+  - path: "C:\\Installers\\setup-app.msi"
+    size_bytes: 83886080
+    created_at: "[ts]"
+    modified_at: "[ts]"
+    extension: msi
+    attributes:
+      - installer
+    category: installer
+    risk_tier: review_recommended
+    confidence: 70
+    reasons:
+      - installer extension
+      - older than 90 days
+    suggested_action: Review before deletion
+  - path: "C:\\Users\\Gvent\\Videos\\large-clip.mkv"
+    size_bytes: 3221225472
+    created_at: "[ts]"
+    modified_at: "[ts]"
+    extension: mkv
+    attributes:
+      - large_file
+    category: large_file
+    risk_tier: informational
+    confidence: 40
+    reasons:
+      - size >= 1 GB
+    suggested_action: Inspect manually
+errors:
+  - path: "C:\\Users\\Gvent\\AppData\\Local\\Locked"
+    message: access denied
+network:
+  probed_active: true
+  findings:
+    - category: mapped_drive
+      severity: action
+      title: "disconnected mapped drive: Y:"
+      evidence:
+        - "remote: \\\\old-nas\\backup"
+      suggested_action: "Remove with `net use Y: /delete`"
+    - category: latency
+      severity: warning
+      title: gateway latency avg 12 ms (0% loss)
+      evidence:
+        - "target: 192.168.1.1"
+        - "min/avg/max: 11/12/14 ms"
+      suggested_action: Latency or loss is higher than expected; investigate if persistent
+    - category: hosts_file
+      severity: info
+      title: hosts file has 612 entries
+      evidence:
+        - "C:\\Windows\\System32\\drivers\\etc\\hosts"
+      suggested_action: Large hosts files (often ad-block lists) can slow name resolution; review if unintended
+  errors:
+    - source: wifi
+      message: wireless service is not running

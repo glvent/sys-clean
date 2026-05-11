@@ -1,0 +1,45 @@
+---
+source: tests/snapshot.rs
+expression: format_markdown(&report)
+---
+# Filesystem Cleanup Audit
+
+- Generated: [ts]
+- Host: [host]
+- Files scanned: 2345
+- Bytes scanned: 7516192768
+
+| Risk | Category | Size | Path | Evidence |
+| --- | --- | ---: | --- | --- |
+| low_risk_cleanup | temp_or_cache | 5242880 | `C:\Users\Gvent\AppData\Local\Temp\report.tmp` | located under user Temp |
+| review_recommended | installer | 83886080 | `C:\installers\setup-app.msi` | installer extension; older than 90 days |
+| informational | large_file | 3221225472 | `C:\Users\Gvent\Videos\large-clip.mkv` | size >= 1 GB |
+
+## Network
+
+- Active probes: yes
+
+### Findings
+
+
+**action**
+
+- mapped_drive - disconnected mapped drive: Y:
+  - remote: \\old-nas\backup
+  - action: Remove with `net use Y: /delete`
+
+**warning**
+
+- latency - gateway latency avg 12 ms (0% loss)
+  - target: 192.168.1.1; min/avg/max: 11/12/14 ms
+  - action: Latency or loss is higher than expected; investigate if persistent
+
+**info**
+
+- hosts_file - hosts file has 612 entries
+  - C:\Windows\System32\drivers\etc\hosts
+  - action: Large hosts files (often ad-block lists) can slow name resolution; review if unintended
+
+### Errors
+
+- wifi: wireless service is not running

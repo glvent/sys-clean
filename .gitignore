@@ -9,6 +9,7 @@ cobertura.xml
 
 # Local reports generated while testing sysclean
 /cleanup-report/
+/logs/
 /reports/
 *.log
 

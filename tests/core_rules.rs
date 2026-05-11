@@ -1,7 +1,7 @@
 use std::fs;
 use std::time::{Duration, SystemTime};
 
-use fs_cleanup_auditor::{
+use sys_clean::{
     CandidateCategory, OutputFormat, ProgressEvent, ProgressSink, RiskTier, ScanOptions,
     analyze_path, build_report, default_exclusions, format_markdown, scan_root,
     scan_root_with_progress,
@@ -31,7 +31,7 @@ fn default_exclusions_protect_windows_and_program_files() {
 
 #[test]
 fn exclusions_support_glob_patterns_for_custom_rules() {
-    let exclusions = fs_cleanup_auditor::Exclusions::new(vec![r"C:\Users\*\Downloads".into()]);
+    let exclusions = sys_clean::Exclusions::new(vec![r"C:\Users\*\Downloads".into()]);
 
     assert!(exclusions.is_excluded(r"C:\Users\Gvent\Downloads\old.zip"));
     assert!(!exclusions.is_excluded(r"C:\Users\Gvent\Desktop\old.zip"));
